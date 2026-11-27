@@ -15,16 +15,24 @@ jobs:
     runs-on: windows-latest
 
     steps:
-    
-- name: Checkout Source Code
-  uses: actions/checkout@v5
+      - name: Checkout Source Code
+        uses: actions/checkout@v5
 
-- name: Setup MSBuild
-  uses: microsoft/setup-msbuild@v3
-
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v3
 
       - name: Restore NuGet Packages
         run: nuget restore CRUDSwagger.sln
 
       - name: Build Application
         run: msbuild CRUDSwagger/SwaggerCRUD.csproj /p:Configuration=Release
+
+      - name: Publish Application
+        run: msbuild CRUDSwagger/SwaggerCRUD.csproj /p:Configuration=Release /p:DeployOnBuild=true /p:WebPublishMethod=FileSystem /p:PublishUrl="${{ github.workspace }}\publish"
+
+      - name: Upload Publish Files
+        uses: actions/upload-artifact@v7
+        with:
+          name: SwaggerCRUD-Publish
+          path: publish/
+          if-no-files-found: error
